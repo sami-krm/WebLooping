@@ -227,7 +227,7 @@ textarea {
 }
 
 #colB {
-    width: 40%;
+    width: 36%;
     border-left: 1px solid var(--line)
 }
 
@@ -820,4 +820,108 @@ input:focus, select:focus, textarea:focus {
     * {
         transition: none !important
     }
+}
+
+/* ---------- disposition ---------- */
+#top .grp {
+    display: inline-flex
+}
+
+#top .grp button:first-child {
+    border-radius: 6px 0 0 6px
+}
+
+#top .grp button:last-child {
+    border-radius: 0 6px 6px 0;
+    border-left: none
+}
+
+#top .views {
+    margin-left: auto;
+    display: inline-flex;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px
+}
+
+#top .views label {
+    padding: 3px 10px;
+    border-radius: 6px;
+    color: #94a3b8;
+    user-select: none
+}
+
+#top .views label:hover {
+    color: #e2e8f0
+}
+
+#top .views label:has(input:checked) {
+    background: #334155;
+    color: #fff
+}
+
+#top .views input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none
+}
+
+#top .views label:has(input:focus-visible) {
+    outline: 2px solid #93c5fd
+}
+
+#insp.hidden {
+    display: none
+}
+
+#splitter {
+    width: 6px;
+    background: var(--bg);
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    position: relative
+}
+
+#splitter::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 1px;
+    width: 2px;
+    height: 28px;
+    margin-top: -14px;
+    border-radius: 1px;
+    background: #94a3b8
+}
+
+#colB {
+    border-left: none
+}
+
+@media (max-width: 1200px) {
+    #insp {
+        width: 290px
+    }
+
+    #colB {
+        width: 34%
+    }
+}
+
+.phead {
+    flex-wrap: nowrap;
+    white-space: nowrap
+}
+
+#sqllabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    flex: 0 1 auto
+}
+
+#colB {
+    min-width: 300px
 }

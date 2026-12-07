@@ -378,13 +378,15 @@ class View {
     this.box.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg"><g class="vp"><g class="content"></g><g class="overlay"></g></g></svg>';
     this.svg = this.box.querySelector('svg'); this.vp = this.svg.querySelector('.vp'); this.content = this.svg.querySelector('.content'); this.overlay = this.svg.querySelector('.overlay');
     this.svg.addEventListener('pointerdown', e => onDown(e, this));
-    this.svg.addEventListener('wheel', e => { e.preventDefault(); if (e.ctrlKey || e.metaKey) { const r = this.svg.getBoundingClientRect(); this.zoomAt(Math.exp(-e.deltaY * 0.0025), e.clientX - r.left, e.clientY - r.top); } else { this.tx -= e.deltaX; this.ty -= e.deltaY; this.apply(); } }, { passive: false });
+    this.svg.addEventListener('wheel', e => { e.preventDefault(); if (e.ctrlKey || e.metaKey) { const r = this.svg.getBoundingClientRect(); this.zoomAt(Math.exp(-e.deltaY * 0.0025), e.clientX - r.left, e.clientY - r.top); } else { this.auto = false; this.tx -= e.deltaX; this.ty -= e.deltaY; this.apply(); } }, { passive: false });
     pane.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { const v = b.dataset.z, r = this.svg.getBoundingClientRect(); if (v === 'fit') this.fit(); else if (v === '1') this.zoomAt(1 / this.z, r.width / 2, r.height / 2); else this.zoomAt(v === '+' ? 1.2 : 1 / 1.2, r.width / 2, r.height / 2); });
+    // tant que l'utilisateur n'a ni zoomé ni déplacé la vue, elle reste cadrée quand le panneau change de taille
+    this.auto = true; new ResizeObserver(() => this.auto ? this.fit() : this.apply()).observe(this.box);
     this.apply();
   }
   toModel(e) { const r = this.svg.getBoundingClientRect(); return { x: (e.clientX - r.left - this.tx) / this.z, y: (e.clientY - r.top - this.ty) / this.z }; }
-  zoomAt(f, cx, cy) { const z = Math.min(4, Math.max(0.15, this.z * f)); const mx = (cx - this.tx) / this.z, my = (cy - this.ty) / this.z; this.z = z; this.tx = cx - mx * z; this.ty = cy - my * z; this.apply(); }
-  fit() { const r = this.svg.getBoundingClientRect(); if (!r.width) return; const b = buildContent(true).bbox; const z = Math.min(1.6, Math.max(0.15, Math.min(r.width / b.w, r.height / b.h))); this.z = z; this.tx = (r.width - b.w * z) / 2 - b.x * z; this.ty = (r.height - b.h * z) / 2 - b.y * z; this.apply(); }
+  zoomAt(f, cx, cy) { this.auto = false; const z = Math.min(4, Math.max(0.15, this.z * f)); const mx = (cx - this.tx) / this.z, my = (cy - this.ty) / this.z; this.z = z; this.tx = cx - mx * z; this.ty = cy - my * z; this.apply(); }
+  fit() { const r = this.svg.getBoundingClientRect(); if (!r.width) return; const b = buildContent(true).bbox; const z = Math.min(1.6, Math.max(0.15, Math.min(r.width / b.w, r.height / b.h))); this.z = z; this.tx = (r.width - b.w * z) / 2 - b.x * z; this.ty = (r.height - b.h * z) / 2 - b.y * z; this.auto = true; this.apply(); }
   apply() { this.vp.setAttribute('transform', `translate(${this.tx},${this.ty}) scale(${this.z})`); const gs = 20 * this.z; this.box.style.backgroundSize = `${gs}px ${gs}px`; this.box.style.backgroundPosition = `${this.tx}px ${this.ty}px`; this.pane.querySelector('.z').textContent = Math.round(this.z * 100) + ' %'; }
 }
 let views = [];
@@ -417,7 +419,7 @@ let rafPending = false;
 function scheduleRender() { if (rafPending) return; rafPending = true; requestAnimationFrame(() => { rafPending = false; renderViews(); }); }
 window.addEventListener('pointermove', e => {
   if (!drag) return; const v = drag.view;
-  if (drag.mode === 'pan') { v.tx = drag.tx + e.clientX - drag.sx; v.ty = drag.ty + e.clientY - drag.sy; v.apply(); }
+  if (drag.mode === 'pan') { v.auto = false; v.tx = drag.tx + e.clientX - drag.sx; v.ty = drag.ty + e.clientY - drag.sy; v.apply(); }
   else if (drag.mode === 'move') { const p = v.toModel(e), n = N(drag.id); if (!n) return; const nx = snapV(p.x - drag.dx), ny = snapV(p.y - drag.dy); if (nx !== n.x || ny !== n.y) { if (!drag.moved) { pushUndo(); drag.moved = true; } n.x = nx; n.y = ny; scheduleRender(); } }
   else if (drag.mode === 'link') { const p = v.toModel(e), g = G[drag.from]; if (!g) return; const c = ctr(g); v.overlay.innerHTML = `<path d="M${c.x},${c.y}L${p.x},${p.y}" stroke="#2563eb" stroke-width="2" stroke-dasharray="6 4" fill="none"/><circle cx="${p.x}" cy="${p.y}" r="4" fill="#2563eb"/>`; }
 });
@@ -1119,6 +1121,7 @@ function updateLayout() {
   $('#p-mld').classList.toggle('hidden', !mld); $('#p-sql').classList.toggle('hidden', !sql);
   $('#colB').classList.toggle('hidden', !mld && !sql); $('#splitter').classList.toggle('hidden', (!mld && !sql) || (!mcd && !mcd2));
   $('#colB').style.flex = (!mcd && !mcd2) ? '1' : '';
+  $('#insp').classList.toggle('hidden', !on('insp'));
   renderViews(); setTimeout(() => views.forEach(v => { if (!v.pane.classList.contains('hidden')) { v.apply(); if (!v._fitted) { v.fit(); v._fitted = true; } } }), 30);
 }
 init();

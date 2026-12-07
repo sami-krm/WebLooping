@@ -35,8 +35,10 @@
                     <button data-act="mldtxt">MLD en texte (.txt)</button>
                 </div>
             </details>
-            <button data-act="undo" title="Annuler (Ctrl+Z)">↶</button>
-            <button data-act="redo" title="Rétablir (Ctrl+Y)">↷</button>
+            <span class="grp">
+                <button data-act="undo" title="Annuler (Ctrl+Z)" aria-label="Annuler">↶</button>
+                <button data-act="redo" title="Rétablir (Ctrl+Y)" aria-label="Rétablir">↷</button>
+            </span>
             <span class="sep"></span>
             <label>Notation <select id="notation">
                     <option value="merise">Merise (E/A)</option>
@@ -45,12 +47,13 @@
             <label>SGBD <select id="dbms"></select></label>
             <button data-act="custom" title="Paramétrer le SGBD personnalisé">⚙ SGBD perso</button>
             <button data-act="style" title="Présentation">🎨 Présentation</button>
-            <span class="sep"></span>
-            <span style="font-size:12px;color:#94a3b8">Vues :</span>
-            <label><input type="checkbox" data-view="mcd" checked>MCD</label>
-            <label><input type="checkbox" data-view="mcd2">Vue 2</label>
-            <label><input type="checkbox" data-view="mld" checked>MLD</label>
-            <label><input type="checkbox" data-view="sql" checked>SQL</label>
+            <div class="views" role="group" aria-label="Panneaux affichés">
+                <label><input type="checkbox" data-view="mcd" checked>MCD</label>
+                <label><input type="checkbox" data-view="mcd2">Vue 2</label>
+                <label><input type="checkbox" data-view="mld" checked>MLD</label>
+                <label><input type="checkbox" data-view="sql" checked>SQL</label>
+                <label><input type="checkbox" data-view="insp" checked>Inspecteur</label>
+            </div>
         </div>
         <div id="main">
             <div id="tools"></div>
