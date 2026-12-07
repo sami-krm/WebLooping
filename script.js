@@ -504,20 +504,40 @@ function cardPicker(legs, x, y) {
   let left = legs.length;
   legs.forEach((l, i) => {
     const row = h('div', { class: 'cprow' }, h('span', {}, (N(l.to)?.name || '') + (self ? ` (${i + 1})` : '')));
+    const done = () => { if (!row.dataset.done) { row.dataset.done = 1; if (--left === 0) close(); } };
+    const mark = v => row.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.textContent === v));
+    const free = cardIn(l, { noUndo: true, after: mark, enter: done });
     for (const [v] of CARDS) row.append(h('button', {
       class: v === l.card ? 'on' : null, onclick: () => {
         l.card = v; if (v !== '1,1') l.relative = false;
-        row.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.textContent === v));
-        refresh(true);
-        if (!row.dataset.done) { row.dataset.done = 1; if (--left === 0) close(); }
+        mark(v); free.set(v); refresh(true); done();
       }
     }, v));
+    row.append(free);
     box.append(row);
   });
   document.body.append(box);
   box.style.left = Math.max(8, Math.min(x + 10, innerWidth - box.offsetWidth - 8)) + 'px';
   box.style.top = Math.max(8, Math.min(y + 10, innerHeight - box.offsetHeight - 8)) + 'px';
   document.addEventListener('pointerdown', out, true); document.addEventListener('keydown', key, true);
+}
+// Cardinalité libre « min,max » : min = entier, max = entier ou n (ex. 3,2 ou 2,5).
+function cardIn(l, opts = {}) {
+  const [mn, mx] = l.card.split(',');
+  const iMin = h('input', { type: 'text', value: mn, title: 'Minimum', 'aria-label': 'Cardinalité minimum' });
+  const iMax = h('input', { type: 'text', value: mx, title: 'Maximum (nombre ou n)', 'aria-label': 'Cardinalité maximum' });
+  const apply = () => {
+    const a = iMin.value.trim(), b = iMax.value.trim().toLowerCase();
+    if (!/^\d+$/.test(a) || !/^(\d+|n)$/.test(b)) { toast('Cardinalité : un nombre, puis un nombre ou n'); el.set(l.card); return; }
+    const v = (+a) + ',' + (b === 'n' ? 'n' : +b); el.set(v); if (v === l.card) return;
+    if (!opts.noUndo) pushUndo();
+    const rel = l.relative && v !== '1,1'; l.card = v; if (rel) l.relative = false;
+    refresh(rel); if (opts.after) opts.after(v);
+  };
+  for (const i of [iMin, iMax]) { i.addEventListener('change', apply); i.addEventListener('keydown', e => { if (e.key === 'Enter') { apply(); if (opts.enter) opts.enter(); } }); }
+  const el = h('span', { class: 'cardin' }, iMin, ',', iMax);
+  el.set = v => { [iMin.value, iMax.value] = v.split(','); };
+  return el;
 }
 function deleteSel() {
   if (!sel) return; pushUndo();
@@ -572,7 +592,7 @@ function buildMLD() {
   const resolve = id => { let i = 0; while (absorbed[id] && i++ < 20) id = absorbed[id]; return id; };
   const generated = id => { const e = N(id); return e && e.type === 'entity' && !e.fictive && !droppedParent[id] && !absorbed[id]; };
   // --- classification des associations
-  const max1 = l => l.card.endsWith('1');
+  const max1 = l => l.card.split(',')[1] === '1';
   const migr = [], tabAssoc = [];
   for (const a of assocs) {
     const legs = legsOf(a.id).filter(l => N(l.to) && N(l.to).type === 'entity');
@@ -582,6 +602,7 @@ function buildMLD() {
       const other = recv === legs[0] ? legs[1] : legs[0];
       migr.push({ a, recv, other, both: max1(legs[0]) && max1(legs[1]) });
     } else tabAssoc.push({ a, legs });
+    for (const l of legs) { const [mn, mx] = l.card.split(','); if (mx !== 'n' && +mn > +mx) warnings.push(`Cardinalité ${l.card} sur « ${a.name} » : le minimum dépasse le maximum.`); }
     for (const l of legs) if (l.relative && l.card !== '1,1') warnings.push(`Identifiant relatif sur « ${a.name} » : la cardinalité devrait être 1,1.`);
   }
   // --- clés
@@ -835,7 +856,7 @@ function legRows(legs, fromEntity) {
     const other = fromEntity ? N(l.from) : N(l.to);
     const first = fromEntity ? h('a', { href: '#', onclick: e => { e.preventDefault(); select({ t: 'n', id: l.from }); } }, other?.name || '?')
       : selIn(l, 'to', M.nodes.filter(n => n.type === 'entity').map(e => [e.id, e.name]));
-    box.append(h('div', { class: 'legrow' }, first, selIn(l, 'card', CARDS, false),
+    box.append(h('div', { class: 'legrow' }, first, cardIn(l),
       h('input', { type: 'checkbox', checked: l.relative, title: 'Identifiant relatif (R)', onchange: e => { pushUndo(); l.relative = e.target.checked; if (l.relative) l.card = '1,1'; refresh(true); } }),
       txtIn(l, 'role', { ph: 'rôle' }),
       h('button', { class: 'danger', title: 'Supprimer la patte', onclick: () => { pushUndo(); M.links = M.links.filter(x => x !== l); refresh(true); } }, '✕')));
@@ -853,7 +874,7 @@ function buildInspector() {
       box.append(h('h3', {}, 'Patte d\'association'),
         row('Association', h('a', { href: '#', onclick: e => { e.preventDefault(); select({ t: 'n', id: A.id }); } }, A?.name)),
         row('Entité', selIn(l, 'to', M.nodes.filter(n => n.type === 'entity').map(e => [e.id, e.name]))),
-        row('Cardinalité', selIn(l, 'card', CARDS)),
+        row('Cardinalité', cardIn(l)),
         row('Id. relatif', chkIn(l, 'relative', 'identifiant relatif (R)')),
         row('Rôle', txtIn(l, 'role', { ph: 'facultatif (nom de colonne)' })),
         h('p', { class: 'muted' }, 'L\'identifiant relatif s\'utilise sur une patte 1,1 : la clé de l\'entité opposée entre dans la clé primaire de l\'entité faible.'), del);

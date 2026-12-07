@@ -562,7 +562,7 @@ textarea {
 
 #insp .legrow {
     display: grid;
-    grid-template-columns: 1fr 62px 30px 1fr 22px;
+    grid-template-columns: 1fr 70px 30px 1fr 22px;
     gap: 3px;
     align-items: center;
     margin: 3px 0
@@ -731,4 +731,17 @@ textarea {
     background: var(--accent);
     border-color: var(--accent);
     color: #fff
+}
+
+.cardin {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px
+}
+
+.cardin input,
+#insp .legrow .cardin input {
+    width: 30px;
+    padding: 2px 0;
+    text-align: center
 }
