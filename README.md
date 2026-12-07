@@ -34,14 +34,19 @@
 
 ### ✏️ Modélisation
 - Notation **Merise (MCD)** ou **UML (diagramme de classes)**.
-- **Entités**, **associations** (avec propriétés), **cardinalités** (`0,1`, `1,1`, `0,n`, `1,n`), associations **fictives** et identifiants relatifs.
+- **Entités**, **associations** (avec propriétés), entités **fictives** et identifiants relatifs.
+- **Cardinalités** choisies dès la création d'un lien : `0,1`, `1,1`, `0,n`, `1,n` en un clic, ou des valeurs libres comme `8,n` ou `0,35`.
 - **Héritage**, **contraintes** entre associations, **règles de gestion**, zones de **texte** et **images**.
-- Canevas **zoomable**, aimantation à la grille, **annuler / rétablir**.
-- Quatre **thèmes** : classique, pastel, monochrome (pour l'impression) et sombre.
+- Canevas **zoomable** qui se recadre tout seul, aimantation à la grille, **annuler / rétablir**.
+- Cinq **thèmes** : moderne (par défaut), classique, pastel, monochrome (pour l'impression) et sombre.
+
+### 🧭 Interface
+- Panneaux **MCD**, **Vue 2**, **MLD**, **SQL** et **Inspecteur** affichables ou masquables depuis la barre du haut.
+- Séparateur redimensionnable entre le schéma et le code généré.
 
 ### 🔄 Génération
 - **MLD** produit automatiquement à partir du MCD, exportable en `.txt`.
-- **Script SQL** pour **MySQL, MariaDB, PostgreSQL, SQLite, SQL Server et Oracle**, pour un SGBD ou pour tous à la fois.
+- **Script SQL** pour **MySQL, MariaDB, PostgreSQL, SQLite, SQL Server, Oracle et MS Access**, pour un SGBD ou pour tous à la fois, ou pour un SGBD personnalisé.
 
 ### 💾 Fichiers et export
 - Modèle d'**exemple** prêt à explorer.
@@ -56,7 +61,7 @@
 | `L` | Lien |
 | `E` | Entité |
 | `A` | Association |
-| `F` | Association fictive |
+| `F` | Entité fictive |
 | `H` | Héritage |
 | `C` | Contrainte |
 | `R` | Règle de gestion |
@@ -86,7 +91,8 @@ puis ouvre <http://localhost:8000>.
 ├── index.html   # structure de la page
 ├── style.css    # styles
 ├── script.js    # éditeur, génération du MLD et du SQL
-└── logo.svg     # logo et favicon
+├── logo.svg     # logo et favicon
+└── docs/        # capture d'aperçu du README
 ```
 
 ## Confidentialité
