@@ -925,3 +925,102 @@ input:focus, select:focus, textarea:focus {
 #colB {
     min-width: 300px
 }
+
+/* ---------- design ---------- */
+#top .brand img {
+    display: block;
+    border-radius: 5px
+}
+
+#top button,
+#top select,
+.menu>summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    border-color: #334155;
+    background: #1e293b
+}
+
+#top button:hover,
+.menu>summary:hover {
+    background: #334155
+}
+
+.menu[open]>summary {
+    background: #334155;
+    border-color: #475569
+}
+
+.ico {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex: none
+}
+
+.menu .items {
+    animation: pop .12s ease-out
+}
+
+@keyframes pop {
+    from {
+        opacity: 0;
+        transform: translateY(-4px)
+    }
+}
+
+.phead {
+    background: #fff
+}
+
+.phead b {
+    font-weight: 600;
+    letter-spacing: .1px
+}
+
+#tools {
+    gap: 2px;
+    padding-top: 8px
+}
+
+#tools button {
+    border-radius: 10px
+}
+
+#tools button.on {
+    background: #eef2ff;
+    border-color: transparent;
+    color: #4338ca;
+    box-shadow: inset 3px 0 0 #4f46e5
+}
+
+#mld .tname {
+    color: #3730a3
+}
+
+#mld .tcard {
+    border-color: #c7d2fe;
+    border-radius: 8px;
+    overflow: hidden
+}
+
+#mld .tcard h4 {
+    background: #eef2ff;
+    border-bottom-color: #c7d2fe;
+    border-radius: 0
+}
+
+#toast {
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .25)
+}
+
+#modal .box {
+    border-radius: 14px
+}

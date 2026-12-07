@@ -34,8 +34,9 @@ const DIALECTS = {
     types: { INT: 'LONG', BIGINT: 'LONG', SMALLINT: 'SHORT', COUNTER: 'COUNTER', DECIMAL: 'DECIMAL({1},{2})', FLOAT: 'SINGLE', DOUBLE: 'DOUBLE', VARCHAR: 'TEXT({1})', CHAR: 'TEXT({1})', TEXT: 'MEMO', DATE: 'DATETIME', TIME: 'DATETIME', DATETIME: 'DATETIME', TIMESTAMP: 'DATETIME', BOOLEAN: 'YESNO', BLOB: 'LONGBINARY' }
   }
 };
-const FONTS = ["'Segoe UI', Arial, sans-serif", "Arial, Helvetica, sans-serif", "Tahoma, Verdana, sans-serif", "Verdana, sans-serif", "Georgia, serif", "'Times New Roman', serif", "'Courier New', monospace", "'Trebuchet MS', sans-serif", "'Comic Sans MS', cursive"];
+const FONTS = ["system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", "'Segoe UI', Arial, sans-serif", "Arial, Helvetica, sans-serif", "Tahoma, Verdana, sans-serif", "Verdana, sans-serif", "Georgia, serif", "'Times New Roman', serif", "'Courier New', monospace", "'Trebuchet MS', sans-serif", "'Comic Sans MS', cursive"];
 const THEMES = {
+  moderne: { label: 'Moderne', canvasBg: '#ffffff', entityFill: '#ffffff', entityHead: '#e0e7ff', entityStroke: '#4f46e5', assocFill: '#f0f9ff', assocStroke: '#0284c7', text: '#0f172a', link: '#64748b', inherit: '#9333ea', constraint: '#e11d48', ruleFill: '#f0fdf4', ruleStroke: '#16a34a', textNode: '#334155' },
   looping: { label: 'Classique', canvasBg: '#ffffff', entityFill: '#fffbe6', entityHead: '#ffe58f', entityStroke: '#8c6d1f', assocFill: '#e6f4ff', assocStroke: '#1d5fa8', text: '#1f1f1f', link: '#3a3a3a', inherit: '#7e3fa6', constraint: '#c0392b', ruleFill: '#ecfdf3', ruleStroke: '#2f855a', textNode: '#1f2937' },
   pastel: { label: 'Pastel', canvasBg: '#fbfaff', entityFill: '#fdf2f8', entityHead: '#fbcfe8', entityStroke: '#be185d', assocFill: '#ecfeff', assocStroke: '#0e7490', text: '#1f2937', link: '#475569', inherit: '#6d28d9', constraint: '#dc2626', ruleFill: '#f0fdf4', ruleStroke: '#15803d', textNode: '#334155' },
   mono: { label: 'Monochrome (impression)', canvasBg: '#ffffff', entityFill: '#ffffff', entityHead: '#e5e5e5', entityStroke: '#000000', assocFill: '#ffffff', assocStroke: '#000000', text: '#000000', link: '#000000', inherit: '#000000', constraint: '#000000', ruleFill: '#ffffff', ruleStroke: '#000000', textNode: '#000000' },
@@ -44,7 +45,7 @@ const THEMES = {
 function defaultSettings() {
   return {
     notation: 'merise', dbms: 'mysql', font: FONTS[0], fontSize: 13, lineWidth: 1.4, showTypes: false, showNN: false, grid: true, snap: true,
-    idStyle: 'underline', quote: false, normalize: true, drop: true, colors: { ...THEMES.looping },
+    idStyle: 'underline', quote: false, normalize: true, drop: true, colors: { ...THEMES.moderne },
     custom: { label: 'Mon SGBD', ...JSON.parse(JSON.stringify(DIALECTS.mysql)), label: 'Mon SGBD' }
   };
 }
@@ -307,10 +308,10 @@ function buildContent(exporting) {
     if (n.type === 'entity' || (n.type === 'assoc' && g.shape === 'rect')) {
       const isA = n.type === 'assoc';
       const fill = st(n, 'fill', isA ? C.assocFill : C.entityFill), stroke = st(n, 'stroke', isA ? C.assocStroke : C.entityStroke), tc = st(n, 'text', C.text), head = st(n, 'head', C.entityHead);
-      const rx = isA && !uml ? Math.min(g.h / 2, 20) : 2;
+      const rx = isA && !uml ? Math.min(g.h / 2, 20) : 6;
       const dash = n.fictive ? ' stroke-dasharray="6 4"' : '';
       s2 += `<rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="${lw}"${dash}/>`;
-      if (!isA) s2 += `<rect x="${g.x + lw / 2}" y="${g.y + lw / 2}" width="${g.w - lw}" height="${g.head - lw / 2}" fill="${n.fictive ? fill : head}"/>`;
+      if (!isA) { const x0 = g.x + lw / 2, y0 = g.y + lw / 2, x1 = g.x + g.w - lw / 2, y1 = g.y + g.head, r = rx - lw / 2; s2 += `<path d="M${x0},${y1}V${y0 + r}Q${x0},${y0} ${x0 + r},${y0}H${x1 - r}Q${x1},${y0} ${x1},${y0 + r}V${y1}Z" fill="${n.fictive ? fill : head}"/>`; }
       if (g.lines.length || !isA) s2 += `<path d="M${g.x + (isA && !uml ? rx * .35 : 0)},${g.y + g.head}H${g.x + g.w - (isA && !uml ? rx * .35 : 0)}" stroke="${stroke}" stroke-width="${lw}"${dash}/>`;
       let ty = g.y + g.head / 2 + fs * 0.36;
       if (n.fictive && uml) { s2 += txt(g.x + g.w / 2, g.y + fs * 1.15, '«fictive»', { anchor: 'middle', size: fs - 2, fill: tc }); ty += fs * 0.45; }
