@@ -427,7 +427,7 @@ window.addEventListener('pointerup', e => {
   if (d.mode === 'link') {
     d.view.overlay.innerHTML = '';
     const el = document.elementFromPoint(e.clientX, e.clientY); const target = el && el.closest && el.closest('[data-id]');
-    if (target) { makeLink(d.from, target.dataset.id); }
+    if (target) { const legs = makeLink(d.from, target.dataset.id); if (legs && legs.length) cardPicker(legs, e.clientX, e.clientY); }
   }
 });
 document.addEventListener('keydown', e => {
@@ -466,7 +466,8 @@ function createAt(type, p, keep) {
 function makeLink(a, b) {
   const A = N(a), B = N(b); if (!A || !B) return;
   pushUndo();
-  const leg = (as, en) => { const l = { id: nid(), kind: 'leg', from: as, to: en, card: '0,n', relative: false, role: '' }; M.links.push(l); return l; };
+  const made = [];
+  const leg = (as, en) => { const l = { id: nid(), kind: 'leg', from: as, to: en, card: '0,n', relative: false, role: '' }; M.links.push(l); made.push(l); return l; };
   if (A.type === 'entity' && B.type === 'entity') {
     const gA = layout(A), gB = layout(B); const as = {
       id: nid(), type: 'assoc', name: uniqueName('Association', 'assoc'), props: [],
@@ -490,6 +491,33 @@ function makeLink(a, b) {
   }
   else { if (a === b) { undoStack.pop(); return; } const l = { id: nid(), kind: 'flow', from: a, to: b, label: '', arrow: 'end', dashed: false }; M.links.push(l); sel = { t: 'l', id: l.id }; }
   refresh(true);
+  return made;
+}
+// Choix de la cardinalité juste après la création d'une ou deux pattes (fait partie du même pas d'annulation).
+function cardPicker(legs, x, y) {
+  $('#cardpick')?.remove();
+  const box = h('div', { id: 'cardpick' }, h('div', { class: 'cptitle' }, 'Cardinalité'));
+  const close = () => { box.remove(); document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', key, true); };
+  const out = e => { if (!box.contains(e.target)) close(); };
+  const key = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); close(); } };
+  const self = legs.length > 1 && legs[0].to === legs[1].to;
+  let left = legs.length;
+  legs.forEach((l, i) => {
+    const row = h('div', { class: 'cprow' }, h('span', {}, (N(l.to)?.name || '') + (self ? ` (${i + 1})` : '')));
+    for (const [v] of CARDS) row.append(h('button', {
+      class: v === l.card ? 'on' : null, onclick: () => {
+        l.card = v; if (v !== '1,1') l.relative = false;
+        row.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.textContent === v));
+        refresh(true);
+        if (!row.dataset.done) { row.dataset.done = 1; if (--left === 0) close(); }
+      }
+    }, v));
+    box.append(row);
+  });
+  document.body.append(box);
+  box.style.left = Math.max(8, Math.min(x + 10, innerWidth - box.offsetWidth - 8)) + 'px';
+  box.style.top = Math.max(8, Math.min(y + 10, innerHeight - box.offsetHeight - 8)) + 'px';
+  document.addEventListener('pointerdown', out, true); document.addEventListener('keydown', key, true);
 }
 function deleteSel() {
   if (!sel) return; pushUndo();

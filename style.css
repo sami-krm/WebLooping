@@ -685,3 +685,50 @@ textarea {
 #toast.on {
     opacity: .95
 }
+#cardpick {
+    position: fixed;
+    z-index: 150;
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .18);
+    padding: 6px 8px;
+    font-size: 13px
+}
+
+#cardpick .cptitle {
+    font-weight: 600;
+    margin-bottom: 4px
+}
+
+#cardpick .cprow {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 3px 0
+}
+
+#cardpick .cprow span {
+    min-width: 90px;
+    margin-right: 4px
+}
+
+#cardpick button {
+    padding: 3px 8px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer
+}
+
+#cardpick button:hover {
+    background: var(--accent2)
+}
+
+#cardpick button.on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff
+}
