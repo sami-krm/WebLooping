@@ -923,7 +923,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 #colB {
-    min-width: 300px
+    min-width: min(300px, 50%)
 }
 
 /* ---------- design ---------- */
